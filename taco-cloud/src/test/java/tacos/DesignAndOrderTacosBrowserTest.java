@@ -45,8 +45,11 @@ public class DesignAndOrderTacosBrowserTest {
     clickDesignATaco();
     assertDesignPageElements();
     buildAndSubmitATaco("Basic Taco", "FLTO", "GRBF", "CHED", "TMTO", "SLSA");
-    clickBuildAnotherTaco();
+    assertCartPageElements(1);
+    clickDesignAnotherTaco();
     buildAndSubmitATaco("Another Taco", "COTO", "CARN", "JACK", "LETC", "SRCR");
+    assertCartPageElements(2);
+    clickProceedToCheckout();
     fillInAndSubmitOrderForm();
     assertThat(browser.getCurrentUrl()).isEqualTo(homePageUrl());
   }
@@ -57,6 +60,7 @@ public class DesignAndOrderTacosBrowserTest {
     clickDesignATaco();
     assertDesignPageElements();
     buildAndSubmitATaco("Basic Taco", "FLTO", "GRBF", "CHED", "TMTO", "SLSA");
+    clickProceedToCheckout();
     submitEmptyOrderForm();
     fillInAndSubmitOrderForm();
     assertThat(browser.getCurrentUrl()).isEqualTo(homePageUrl());
@@ -68,9 +72,22 @@ public class DesignAndOrderTacosBrowserTest {
     clickDesignATaco();
     assertDesignPageElements();
     buildAndSubmitATaco("Basic Taco", "FLTO", "GRBF", "CHED", "TMTO", "SLSA");
+    clickProceedToCheckout();
     submitInvalidOrderForm();
     fillInAndSubmitOrderForm();
     assertThat(browser.getCurrentUrl()).isEqualTo(homePageUrl());
+  }
+
+  @Test
+  public void testRemoveTacoFromCart() throws Exception {
+    browser.get(homePageUrl());
+    clickDesignATaco();
+    buildAndSubmitATaco("Basic Taco", "FLTO", "GRBF", "CHED", "TMTO", "SLSA");
+    assertCartPageElements(1);
+    browser.findElements(By.tagName("form")).get(0)
+        .findElement(By.tagName("button")).click();
+    assertThat(browser.getCurrentUrl()).isEqualTo(cartPageUrl());
+    assertThat(browser.getPageSource()).contains("Your cart is currently empty");
   }
 
   //
@@ -213,9 +230,21 @@ public class DesignAndOrderTacosBrowserTest {
     browser.findElement(By.cssSelector("a[id='design']")).click();
   }
 
-  private void clickBuildAnotherTaco() {
-    assertThat(browser.getCurrentUrl()).startsWith(orderDetailsPageUrl());
-    browser.findElement(By.cssSelector("a[id='another']")).click();
+  private void clickDesignAnotherTaco() {
+    assertThat(browser.getCurrentUrl()).isEqualTo(cartPageUrl());
+    browser.findElement(By.partialLinkText("Design Another Taco")).click();
+  }
+
+  private void clickProceedToCheckout() {
+    assertThat(browser.getCurrentUrl()).isEqualTo(cartPageUrl());
+    browser.findElement(By.partialLinkText("Proceed to Checkout")).click();
+  }
+
+  private void assertCartPageElements(int expectedTacoCount) {
+    assertThat(browser.getCurrentUrl()).isEqualTo(cartPageUrl());
+    List<WebElement> cartRows =
+        browser.findElements(By.cssSelector("table tbody tr"));
+    assertThat(cartRows.size()).isEqualTo(expectedTacoCount);
   }
 
 
@@ -236,6 +265,10 @@ public class DesignAndOrderTacosBrowserTest {
 
   private String currentOrderDetailsPageUrl() {
     return homePageUrl() + "orders/current";
+  }
+
+  private String cartPageUrl() {
+    return homePageUrl() + "cart";
   }
 
 }
