@@ -17,23 +17,23 @@ import tacos.TacoOrder;
 @SessionAttributes("tacoOrder")
 public class CartController {
 
-    @ModelAttribute(name = "tacoOrder")
-    public TacoOrder order() {
-        return new TacoOrder();
-    }
+  @ModelAttribute(name = "tacoOrder")
+  public TacoOrder order() {
+    return new TacoOrder();
+  }
 
-    @GetMapping
-    public String showCart(@ModelAttribute("tacoOrder") TacoOrder tacoOrder) {
-        log.info("Viewing cart with {} tacos", tacoOrder.getTacos().size());
-        return "cart";
-    }
+  @GetMapping
+  public String showCart(@ModelAttribute("tacoOrder") TacoOrder tacoOrder) {
+    log.info("Viewing cart with {} tacos", tacoOrder.getTacos().size());
+    return "cart";
+  }
 
-    @PostMapping("/remove")
-    public String removeTaco(
-            @RequestParam("index") int index,
-            @ModelAttribute("tacoOrder") TacoOrder tacoOrder) {
-        tacoOrder.removeTaco(index);
-        log.info("Removed taco at index {}. Remaining: {}", index, tacoOrder.getTacos().size());
-        return "redirect:/cart";
-    }
+  @PostMapping("/remove")
+  public String removeTaco(
+      @RequestParam("index") int index,
+      @ModelAttribute("tacoOrder") TacoOrder tacoOrder) {
+    tacoOrder.removeTaco(index);
+    log.info("Removed taco at index {}. Remaining: {}", index, tacoOrder.getTacos().size());
+    return "redirect:/cart";
+  }
 }
