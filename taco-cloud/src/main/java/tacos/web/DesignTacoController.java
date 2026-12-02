@@ -27,7 +27,7 @@ import tacos.data.UserRepository;
 
 @Controller
 @RequestMapping("/design")
-@SessionAttributes("order")
+@SessionAttributes("tacoOrder")
 @Slf4j
 public class DesignTacoController {
 
@@ -55,11 +55,10 @@ public class DesignTacoController {
     }
   }
 
-  @ModelAttribute(name = "order")
+  @ModelAttribute(name = "tacoOrder")
   public TacoOrder order() {
-    return new TacoOrder();
+      return new TacoOrder();
   }
-
   @ModelAttribute(name = "taco")
   public Taco taco() {
     return new Taco();
@@ -80,15 +79,17 @@ public class DesignTacoController {
   @PostMapping
   public String processTaco(
       @Valid Taco taco, Errors errors,
-      @ModelAttribute TacoOrder order) {
+      @ModelAttribute("tacoOrder") TacoOrder order) {
 
-    log.info("   --- Saving taco");
+    log.info("   --- Saving taco: {}", taco);
 
     if (errors.hasErrors()) {
       return "design";
     }
 
-    return "redirect:/orders/current";
+    order.addTaco(taco);
+
+    return "redirect:/cart";
   }
 
   private Iterable<Ingredient> filterByType(

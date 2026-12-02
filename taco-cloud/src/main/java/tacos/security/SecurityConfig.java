@@ -34,25 +34,29 @@ public class SecurityConfig {
     };
   }
   
+
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-    return http
-        .authorizeHttpRequests(requests -> requests
-            .requestMatchers("/design","/cart", "/orders").hasRole("USER")
-            .anyRequest().permitAll())
-
-        .formLogin(login -> login
-            .loginPage("/login"))
-
-        .logout(logout -> logout
-            .logoutSuccessUrl("/"))
-
-        .csrf(csrf -> csrf
-            .ignoringRequestMatchers("/h2-console/**"))
-        .headers(headers -> headers
-            .frameOptions(options -> options
-                .sameOrigin()))
-        .build();
+      return http
+          .authorizeHttpRequests(auth -> auth
+              .requestMatchers("/", "/register", "/login").permitAll()
+              .requestMatchers("/design", "/cart", "/orders/**").hasRole("USER")
+              .anyRequest().permitAll()
+          )
+          .formLogin(login -> login
+              .loginPage("/login")
+              .defaultSuccessUrl("/design", true)
+          )
+          .logout(logout -> logout
+              .logoutSuccessUrl("/")
+          )
+          .csrf(csrf -> csrf
+              .ignoringRequestMatchers("/h2-console/**")
+          )
+          .headers(headers -> headers
+              .frameOptions(options -> options.sameOrigin())
+          )
+          .build();
   }
   
 }
