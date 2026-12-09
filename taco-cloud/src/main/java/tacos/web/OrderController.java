@@ -61,7 +61,11 @@ public class OrderController {
     order.setUser(user);
     orderRepo.save(order);
 
+<<<<<<< HEAD
     log.info("Order submitted: {}", order);
+=======
+    log.debug("Order submitted: {}", order);
+>>>>>>> 94e30ba0403af0ee104f951c7bfd8731a85ee655
     sessionStatus.setComplete();
     return "redirect:/";
   }
